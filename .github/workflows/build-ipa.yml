@@ -1,5 +1,5 @@
 # Builds YOUR unsigned IPA from YOUR game files on YOUR server.
-# Deliver the finished IPA directly to the selected device via Taildrop.
+# Download the finished IPA from the workflow run artifacts.
 name: Build my IPA
 
 on:
@@ -15,15 +15,6 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 240
     steps:
-      - name: Check delivery device
-        env:
-          DEVICE: ${{ vars.TAILDROP_DEVICE }}
-        run: |
-          if [[ -z "$DEVICE" || "$DEVICE" == -* || "$DEVICE" == *:* ]]; then
-            echo "::error::Set TAILDROP_DEVICE to your receiving device's Tailscale name or IPv4 address."
-            exit 1
-          fi
-
       - uses: actions/checkout@v4
 
       - name: Join your tailnet (to reach your game-file server)
@@ -62,7 +53,9 @@ jobs:
           JOBS: "2"
         run: ./build_ipa.sh "$SERVER" ${{ inputs.paid_account && '--paid' || '' }}
 
-      - name: Send IPA to your device
-        env:
-          DEVICE: ${{ vars.TAILDROP_DEVICE }}
-        run: tailscale file cp GTA5Port.ipa "${DEVICE}:"
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA5Port-ipa-${{ github.run_number }}-${{ github.run_attempt }}
+          path: GTA5Port.ipa
+          if-no-files-found: error
