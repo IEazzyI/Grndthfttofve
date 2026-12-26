@@ -29,18 +29,14 @@ Only devices on your own tailnet can reach it. To stop sharing: `tailscale serve
 
 ## 2. Build your app on GitHub
 
-1. Enable Taildrop in your tailnet. Connect the receiving device under the same Tailscale user as the runner.
-2. In the Tailscale admin console, open **Settings, Keys, Generate auth key**: turn on **Reusable** (so a re-run works) and **Ephemeral** (the build machine leaves your tailnet when it is done), pick a short expiry such as 7 days, then copy the key.
-3. In your new repository: **Settings, Secrets and variables, Actions, New repository secret**. Add two secrets:
-   - `TS_AUTHKEY`: the key from step 2.
-   - `GAME_SERVER_URL`: your server address from part 1, e.g. `https://my-pc.tailnet-name.ts.net`.
-4. In **Settings → Secrets and variables → Actions → Variables**, set `TAILDROP_DEVICE` to your receiving device's Tailscale name or IPv4 address.
-5. Open **Actions → Build my IPA → Run workflow**. Keep the device online with Tailscale open to receive `GTA5Port.ipa`.
+1. In Tailscale, create an ephemeral auth key for the build runner.
+2. Add two GitHub Actions repository secrets: `TS_AUTHKEY` (the Tailscale key) and `GAME_SERVER_URL` (the address of your game-file server).
+3. Open **Actions → Build my IPA → Run workflow**. When the build succeeds, download its ZIP from **Artifacts**. Each run and attempt has a separate artifact. Artifacts in this public repository are publicly accessible until they expire under the repository retention settings.
 
 ## 3. Install and play
 
 1. Install SideStore (or AltStore) on your iPhone using its own guide.
-2. Accept the Taildrop transfer and open `GTA5Port.ipa` with SideStore/AltStore. Free Apple IDs need the app refreshed every 7 days; SideStore can do that on the phone.
+2. Extract the downloaded ZIP and open `GTA5Port.ipa` with SideStore/AltStore. Free Apple IDs need the app refreshed every 7 days; SideStore can do that on the phone.
 3. Keep Tailscale connected, open the app, choose **Story mode** (the campaign, with saves) or **Sandbox** (free roam), and press **Play**. Your server is already filled in (tap it to change it). The first launch downloads about 4 GB into the app; later launches start much faster.
 4. Optional: **Settings, Game files, Download all game files** copies the whole game (about 21 GB) onto the phone, so it no longer streams from your computer while you play. It checks free space first, shows progress and continues after the app is closed and reopened.
 
