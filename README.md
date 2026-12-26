@@ -29,20 +29,18 @@ Only devices on your own tailnet can reach it. To stop sharing: `tailscale serve
 
 ## 2. Build your app on GitHub
 
-1. On this repository's page, press **Use this template** and **Create a new repository**, and choose **Private**. The build refuses to run in a public copy, because the finished app contains the game engine from your files.
+1. Enable Taildrop in your tailnet. Connect the receiving device under the same Tailscale user as the runner.
 2. In the Tailscale admin console, open **Settings, Keys, Generate auth key**: turn on **Reusable** (so a re-run works) and **Ephemeral** (the build machine leaves your tailnet when it is done), pick a short expiry such as 7 days, then copy the key.
 3. In your new repository: **Settings, Secrets and variables, Actions, New repository secret**. Add two secrets:
    - `TS_AUTHKEY`: the key from step 2.
    - `GAME_SERVER_URL`: your server address from part 1, e.g. `https://my-pc.tailnet-name.ts.net`.
-4. Open the **Actions** tab, choose **Build my IPA**, press **Run workflow**. Tick *paid account* only if you have a paid Apple developer account.
-5. Wait about 25 minutes. When it is done, open the run and download **GTA5Port-ipa** (a zip with `GTA5Port.ipa` inside).
-
-Cost: private repositories get free GitHub Actions minutes every month (2,000 on the free plan). macOS minutes count ten times, so one 25-minute build uses about 250 of them: roughly eight builds a month for free. GitHub only charges if you raise your spending limit above zero. If your account has an old billing problem, every run fails instantly with *startup_failure*; fix the payment method in GitHub's billing settings.
+4. In **Settings → Secrets and variables → Actions → Variables**, set `TAILDROP_DEVICE` to your receiving device's Tailscale name or IPv4 address.
+5. Open **Actions → Build my IPA → Run workflow**. Keep the device online with Tailscale open to receive `GTA5Port.ipa`.
 
 ## 3. Install and play
 
 1. Install SideStore (or AltStore) on your iPhone using its own guide.
-2. Unzip the download and open `GTA5Port.ipa` with SideStore/AltStore. Free Apple IDs need the app refreshed every 7 days; SideStore can do that on the phone.
+2. Accept the Taildrop transfer and open `GTA5Port.ipa` with SideStore/AltStore. Free Apple IDs need the app refreshed every 7 days; SideStore can do that on the phone.
 3. Keep Tailscale connected, open the app, choose **Story mode** (the campaign, with saves) or **Sandbox** (free roam), and press **Play**. Your server is already filled in (tap it to change it). The first launch downloads about 4 GB into the app; later launches start much faster.
 4. Optional: **Settings, Game files, Download all game files** copies the whole game (about 21 GB) onto the phone, so it no longer streams from your computer while you play. It checks free space first, shows progress and continues after the app is closed and reopened.
 
